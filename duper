@@ -1,0 +1,173 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Create ScreenGui
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "QxiorDupeGui"
+
+-- Main Frame (Resized and proportioned for single dupe option)
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 340, 0, 220) -- Reduced height since 1 button was removed
+frame.Position = UDim2.new(0.5, -170, 0.5, -110)
+frame.BackgroundColor3 = Color3.fromRGB(30, 70, 175) -- Pomni Blue
+frame.BackgroundTransparency = 0.05
+frame.BorderSizePixel = 0
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 16)
+
+-- Frame Stroke/Border
+local stroke = Instance.new("UIStroke", frame)
+stroke.Color = Color3.fromRGB(240, 200, 40) -- Pomni Yellow Accent
+stroke.Thickness = 3
+
+-- Make frame draggable
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local mouse = player:GetMouse()
+local dragging, offset
+local dragArea = Instance.new("TextButton", frame)
+dragArea.Size = UDim2.new(1, 0, 0, 45)
+dragArea.Position = UDim2.new(0, 0, 0, 0)
+dragArea.Text = ""
+dragArea.BackgroundTransparency = 1
+dragArea.ZIndex = 2
+dragArea.AutoButtonColor = false
+
+dragArea.MouseButton1Down:Connect(function()
+    dragging = true
+    offset = Vector2.new(mouse.X - frame.Position.X.Offset, mouse.Y - frame.Position.Y.Offset)
+end)
+UserInputService.InputEnded:Connect(function()
+    dragging = false
+end)
+RunService.RenderStepped:Connect(function()
+    if dragging then
+        frame.Position = UDim2.new(0, mouse.X - offset.X, 0, mouse.Y - offset.Y)
+    end
+end)
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 45)
+title.Position = UDim2.new(0, 0, 0, 5)
+title.BackgroundTransparency = 1
+title.Text = "🎪 <b>POMNI DUPE</b> 🎪"
+title.Font = Enum.Font.FredokaOne
+title.TextSize = 28
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.RichText = true
+
+do -- Multiplier label
+    local multLabel = Instance.new("TextLabel", frame)
+    multLabel.Size = UDim2.new(1, 0, 0, 30)
+    multLabel.Position = UDim2.new(0, 0, 0, 55)
+    multLabel.BackgroundTransparency = 1
+    multLabel.Text = "<b>Multiplier:</b>"
+    multLabel.Font = Enum.Font.FredokaOne
+    multLabel.TextSize = 22
+    multLabel.TextColor3 = Color3.fromRGB(245, 210, 50)
+    multLabel.RichText = true
+end
+
+local multiplier = 2
+local minMult, maxMult = 2, 100
+
+-- Minus button
+local minus = Instance.new("TextButton", frame)
+minus.Size = UDim2.new(0, 50, 0, 36)
+minus.Position = UDim2.new(0, 40, 0, 95)
+minus.BackgroundColor3 = Color3.fromRGB(205, 35, 45) -- Pomni Crimson
+minus.Text = "<b>-</b>"
+minus.Font = Enum.Font.FredokaOne
+minus.TextSize = 26
+minus.TextColor3 = Color3.fromRGB(255, 255, 255)
+minus.RichText = true
+minus.AutoButtonColor = true
+Instance.new("UICorner", minus).CornerRadius = UDim.new(0, 8)
+
+-- Plus button
+local plus = Instance.new("TextButton", frame)
+plus.Size = UDim2.new(0, 50, 0, 36)
+plus.Position = UDim2.new(0, 250, 0, 95)
+plus.BackgroundColor3 = Color3.fromRGB(205, 35, 45) -- Pomni Crimson
+plus.Text = "<b>+</b>"
+plus.Font = Enum.Font.FredokaOne
+plus.TextSize = 26
+plus.TextColor3 = Color3.fromRGB(255, 255, 255)
+plus.RichText = true
+plus.AutoButtonColor = true
+Instance.new("UICorner", plus).CornerRadius = UDim.new(0, 8)
+
+-- Multiplier value label
+local multValue = Instance.new("TextLabel", frame)
+multValue.Size = UDim2.new(0, 120, 0, 36)
+multValue.Position = UDim2.new(0, 110, 0, 95)
+multValue.BackgroundTransparency = 1
+multValue.Text = "<b>"..tostring(multiplier).."</b>"
+multValue.Font = Enum.Font.FredokaOne
+multValue.TextSize = 28
+multValue.TextColor3 = Color3.fromRGB(245, 210, 50)
+multValue.RichText = true
+multValue.TextXAlignment = Enum.TextXAlignment.Center
+
+minus.MouseButton1Click:Connect(function()
+    if multiplier > minMult then
+        multiplier = multiplier - 1
+        multValue.Text = "<b>"..tostring(multiplier).."</b>"
+    end
+end)
+plus.MouseButton1Click:Connect(function()
+    if multiplier < maxMult then
+        multiplier = multiplier + 1
+        multValue.Text = "<b>"..tostring(multiplier).."</b>"
+    end
+end)
+
+-- Dupe Pet Button (Shifted up slightly for better symmetry)
+local dupeBtn = Instance.new("TextButton", frame)
+dupeBtn.Size = UDim2.new(0.9, 0, 0, 48)
+dupeBtn.Position = UDim2.new(0.05, 0, 0, 150)
+dupeBtn.BackgroundColor3 = Color3.fromRGB(205, 35, 45) -- Pomni Crimson
+dupeBtn.Text = "<b>Dupe Pet</b>"
+dupeBtn.Font = Enum.Font.FredokaOne
+dupeBtn.TextSize = 22
+dupeBtn.TextColor3 = Color3.new(1, 1, 1)
+dupeBtn.RichText = true
+dupeBtn.AutoButtonColor = true
+Instance.new("UICorner", dupeBtn).CornerRadius = UDim.new(0, 10)
+
+local TweenService = game:GetService("TweenService")
+local dupeBtnDefault = Color3.fromRGB(205, 35, 45)
+local dupeBtnHover = Color3.fromRGB(235, 55, 65)
+
+-- Dupe Pet Button hover effect
+dupeBtn.MouseEnter:Connect(function()
+    TweenService:Create(dupeBtn, TweenInfo.new(0.2), {BackgroundColor3 = dupeBtnHover}):Play()
+end)
+dupeBtn.MouseLeave:Connect(function()
+    TweenService:Create(dupeBtn, TweenInfo.new(0.2), {BackgroundColor3 = dupeBtnDefault}):Play()
+end)
+
+-- Click Action (With 0.3s Loading)
+dupeBtn.MouseButton1Click:Connect(function()
+    local originalText = dupeBtn.Text
+    dupeBtn.AutoButtonColor = false
+    dupeBtn.Active = false
+    dupeBtn.Text = "<b>Loading...</b>"
+    
+    task.wait(0.3)
+    
+    local character = player.Character
+    if character then
+        local tool = character:FindFirstChildOfClass("Tool")
+        if tool and not tostring(tool):match("Seed") then
+            for i = 1, multiplier do
+                local cloneTool = tool:Clone()
+                cloneTool.Parent = player.Backpack
+            end
+        end
+    end
+    
+    dupeBtn.Text = originalText
+    dupeBtn.AutoButtonColor = true
+    dupeBtn.Active = true
+end)
